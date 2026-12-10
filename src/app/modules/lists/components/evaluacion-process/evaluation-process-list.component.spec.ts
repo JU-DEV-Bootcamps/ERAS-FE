@@ -595,9 +595,7 @@ describe('EvaluationProcessListComponent', () => {
       mockCosmicLatteService.startExtraction.and.returnValue(
         throwError(() => ({
           status: 400,
-          error: {
-            message: 'Poll without answers',
-          },
+          error: { title: 'Bad Request', detail: 'Poll without answers' },
         }))
       );
       component.goToImport(evaluation);
@@ -636,7 +634,8 @@ describe('EvaluationProcessListComponent', () => {
         throwError(() => ({
           status: 500,
           error: {
-            message: 'Could not start the import extraction.',
+            title: 'Internal Server Error',
+            detail: 'Could not start the import extraction.',
           },
         }))
       );

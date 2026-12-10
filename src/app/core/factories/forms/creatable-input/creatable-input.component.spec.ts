@@ -192,9 +192,7 @@ describe('CreatableInputComponent', () => {
     it('should set error when creation fails', () => {
       field.selectConfig!.onCreateRecord = jasmine.createSpy().and.returnValue(
         throwError(() => ({
-          error: {
-            message: 'Creation failed',
-          },
+          error: { title: 'Bad Request', detail: 'Creation failed' },
         }))
       );
       component.searchTerm.set('New Item');

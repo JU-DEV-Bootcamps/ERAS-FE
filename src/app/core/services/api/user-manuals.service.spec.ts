@@ -64,6 +64,39 @@ describe('UserManualsApiService', () => {
       );
   });
 
+  it('should read the code from a Problem Details body, as JSON and as a Blob', done => {
+    const problem = {
+      type: 'https://tools.ietf.org/html/rfc9110#section-15.5.5',
+      title: 'Not Found',
+      status: 404,
+      detail: 'This user manual does not exist.',
+      code: 'manuals_not_found',
+      traceId: '00-abc-01',
+    };
+    service.download('missing-manual').subscribe({
+      error: (error: unknown) => {
+        expect((error as UserManualsApiError).code).toBe('manuals_not_found');
+        service.list().subscribe({
+          error: (listError: unknown) => {
+            expect((listError as UserManualsApiError).code).toBe(
+              'manuals_not_found'
+            );
+            done();
+          },
+        });
+        http
+          .expectOne(`${baseUrl}/`)
+          .flush(problem, { status: 404, statusText: 'Not Found' });
+      },
+    });
+    http
+      .expectOne(`${baseUrl}/missing-manual/download`)
+      .flush(new Blob([JSON.stringify(problem)]), {
+        status: 404,
+        statusText: 'Not Found',
+      });
+  });
+
   it('should leave the code empty for an unknown code or a body that is not JSON', done => {
     service.download('student-guide').subscribe({
       error: (error: unknown) => {

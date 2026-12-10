@@ -303,7 +303,10 @@ describe('ConfigurationCardComponent - additional interactions', () => {
     );
     mockConfigurationsService.updateConfiguration.and.returnValue(
       throwError(() => ({
-        error: "A configuration named 'Other Config' already exists.",
+        error: {
+          title: 'Conflict',
+          detail: "A configuration named 'Other Config' already exists.",
+        },
       }))
     );
 

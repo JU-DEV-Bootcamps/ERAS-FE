@@ -4,7 +4,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NO_ERRORS_SCHEMA, WritableSignal, signal } from '@angular/core';
 import { ViewportService } from '@core/services/layout/viewport.service';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
+import { HttpErrorResponse } from '@angular/common/http';
 import { ModalStudentDetailComponent } from '@shared/components/modals/modal-student-detail/modal-student-detail.component';
 import { ModalStudentDetailV2Component } from '@shared/components/modals/modal-student-detail/v2/modal-student-detail-v2.component';
 import { ToastNotificationService } from '@core/services/toast-notification.service';
@@ -259,6 +260,38 @@ describe('AssessmentDetailDialogComponent', () => {
     expect(assessmentService.clearCache).toHaveBeenCalled();
 
     expect(component.onCloseRefresh).toHaveBeenCalled();
+  });
+
+  it('should show the detail of a Problem Details error when removing a student fails', () => {
+    modalDeleteService.confirmDelete.and.returnValue({
+      afterClosed: () => of(true),
+    } as unknown as MatDialogRef<ModalDeleteConfirmationComponent>);
+    assessmentService.editAssessment.and.returnValue(
+      throwError(
+        () =>
+          new HttpErrorResponse({
+            status: 409,
+            statusText: 'Conflict',
+            error: {
+              title: 'Conflict',
+              status: 409,
+              detail: 'The assessment changed.',
+            },
+          })
+      )
+    );
+    spyOn(console, 'error');
+
+    component['onDeleteStudent'](1);
+
+    expect(toastService.showToast).toHaveBeenCalledWith(
+      jasmine.objectContaining({
+        type: 'error',
+        message:
+          'Assessment with id: 1 has not removed anything, The assessment changed.',
+      }),
+      true
+    );
   });
 
   it('keeps the list of students inside a 375px mobile detail, with no horizontal scroll', () => {

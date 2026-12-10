@@ -329,7 +329,7 @@ describe('EditAssessmentModalComponent', () => {
       const errorResponse = new HttpErrorResponse({
         status: 400,
         statusText: 'Bad Request',
-        error: { message: 'Invalid data' },
+        error: { title: 'Bad Request', detail: 'Invalid data' },
       });
       assessmentService.editAssessment.and.returnValue(
         throwError(() => errorResponse)
@@ -418,7 +418,8 @@ describe('EditAssessmentModalComponent', () => {
         status: 409,
         statusText: 'Conflict',
         error: {
-          message:
+          title: 'Conflict',
+          detail:
             'Error updating assessment: Luis Gómez cannot be removed. Since they still have interventions in this assessment.',
         },
       });

@@ -75,6 +75,7 @@ import { withCohortName } from './student-profile-view/student-profile-sections'
 import { ERASPermissions } from '@core/services/permissions/permission.policies';
 import { PermissionsService } from '@core/services/permissions/permissions.service';
 import { ViewportService } from '@core/services/layout/viewport.service';
+import { getHttpErrorMessage } from '@core/utils/helpers/http-error-message';
 
 const SEARCH_DEBOUNCE_MS = 300;
 
@@ -435,10 +436,7 @@ export class StudentsListComponent implements OnInit {
         this.loadStudents();
       },
       error: (err: HttpErrorResponse) => {
-        const detail =
-          typeof err.error === 'string' && err.error.trim().length > 0
-            ? err.error
-            : 'Please try again later.';
+        const detail = getHttpErrorMessage(err, 'Please try again later.');
         console.error(err);
         this.toastService.showToast(
           {

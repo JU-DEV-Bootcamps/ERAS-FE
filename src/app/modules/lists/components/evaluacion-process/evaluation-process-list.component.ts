@@ -43,6 +43,7 @@ import {
   STATUS_LABEL_COLORS,
   TOOLTIP_EVALUATIONS,
 } from '@core/constants/StatusEvaluation';
+import { getHttpErrorMessage } from '@core/utils/helpers/http-error-message';
 
 @Component({
   selector: 'app-evaluation-process-list',
@@ -280,7 +281,10 @@ export class EvaluationProcessListComponent {
                   this.toast.showToast({
                     type: 'error',
                     title: 'Import failed',
-                    message: `${err.error.message}`,
+                    message: getHttpErrorMessage(
+                      err,
+                      'Could not start the import extraction.'
+                    ),
                   });
                 } else {
                   this.toast.showToast({

@@ -56,6 +56,7 @@ import {
 import { UnsavedChangesGuardService } from '@core/services/unsaved-changes-guard.service';
 import { AttachmentManagerComponent } from '@shared/components/attachment-manager/attachment-manager.component';
 import { StagedFile } from '@core/models/attachment.model';
+import { getHttpErrorMessage } from '@core/utils/helpers/http-error-message';
 
 export interface StudentLookup {
   value: number;
@@ -404,7 +405,7 @@ export class NewInterventionModalComponent implements FormCreation, OnInit {
         error: (err: HttpErrorResponse) => {
           const toast: ToastNotificationData = {
             title: 'Form Submission Failed',
-            message: `${err.statusText}: ${err.error?.title ?? 'There was an error submitting the form. Please try again later.'}`,
+            message: `${err.statusText}: ${getHttpErrorMessage(err, 'There was an error submitting the form. Please try again later.')}`,
             type: 'error',
           };
           this.toastService.showToast(toast, true);

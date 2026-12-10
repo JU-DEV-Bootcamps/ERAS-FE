@@ -20,6 +20,7 @@ import { DialogService } from '@core/services/dialog.service';
 import { ConfigurationsModel } from '@core/models/configurations.model';
 import { RouteDataService } from '@core/services/route-data.service';
 import { ActivatedRoute, Router } from '@angular/router';
+import { getHttpErrorMessage } from '@core/utils/helpers/http-error-message';
 
 @Component({
   selector: 'app-import-answers',
@@ -87,7 +88,8 @@ export class ImportPreviewComponent implements OnInit {
           this.dialogService.openDialog(
             IMPORT_MESSAGES.ANSWERS_ERROR,
             'error',
-            err?.error?.message
+            // No detail from the API: the dialog shows only its title, as before.
+            getHttpErrorMessage(err, '') || undefined
           );
         },
       });
@@ -106,9 +108,11 @@ export class ImportPreviewComponent implements OnInit {
         });
     } else {
       this.loadingSubject.next(false);
-      const errorMessage = (
-        event as { state: string; data: { error?: { message?: string } } }
-      ).data?.error?.message;
+      const errorMessage =
+        getHttpErrorMessage(
+          (event as { state: string; data: unknown }).data,
+          ''
+        ) || undefined;
       this.dialogService.openDialog(
         'Error saving polls. Please try again.',
         'error',

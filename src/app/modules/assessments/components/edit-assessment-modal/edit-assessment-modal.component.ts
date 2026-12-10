@@ -31,6 +31,7 @@ import {
 import { Subscription } from 'rxjs';
 import { UnsavedChangesGuardService } from '@core/services/unsaved-changes-guard.service';
 import { MatIconModule } from '@angular/material/icon';
+import { getHttpErrorMessage } from '@core/utils/helpers/http-error-message';
 
 const STATUS_OPTIONS = [
   {
@@ -273,7 +274,7 @@ export class EditAssessmentModalComponent implements FormCreation, OnDestroy {
   ): ToastNotificationData {
     const defaultMessage =
       'There was an error submitting the form. Please try again later.';
-    const message = `${error.statusText}: ${error.error.message ?? defaultMessage}`;
+    const message = `${error.statusText}: ${getHttpErrorMessage(error, defaultMessage)}`;
     return {
       title: 'Form Submission Failed',
       message: message,

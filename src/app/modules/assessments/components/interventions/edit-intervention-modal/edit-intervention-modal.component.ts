@@ -61,6 +61,7 @@ import { UnsavedChangesGuardService } from '@core/services/unsaved-changes-guard
 import { StagedFile } from '@core/models/attachment.model';
 import { Lookup } from '@core/models/lookup';
 import { AttachmentManagerComponent } from '@shared/components/attachment-manager/attachment-manager.component';
+import { getHttpErrorMessage } from '@core/utils/helpers/http-error-message';
 
 export interface NewInterventionDialogData {
   assessmentId: number;
@@ -582,7 +583,7 @@ export class EditInterventionModalComponent implements FormCreation, OnInit {
         this.toastService.showToast(
           {
             title: 'Update Failed',
-            message: `${err.statusText}: ${err.error?.title ?? 'Error.'}`,
+            message: `${err.statusText}: ${getHttpErrorMessage(err, 'Error.')}`,
             type: 'error',
           },
           true
