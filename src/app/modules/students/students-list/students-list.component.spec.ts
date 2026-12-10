@@ -837,6 +837,36 @@ describe('StudentsListComponent', () => {
       );
     });
 
+    it('should show the detail of a Problem Details 400 that has no field errors', () => {
+      studentServiceSpy.postData.and.returnValue(
+        throwError(() => ({
+          status: 400,
+          error: {
+            title: 'Bad Request',
+            status: 400,
+            detail: 'An error occurred during the import process',
+            traceId: '00-abc-01',
+          },
+        }))
+      );
+
+      asPrivate(component).submitImport(
+        rows,
+        json,
+        previewInstance as unknown as ImportPreviewStudentsComponent,
+        previewRef as unknown as MatDialogRef<ImportPreviewStudentsComponent>
+      );
+
+      expect(dialogSpy.open).toHaveBeenCalledWith(
+        jasmine.anything(),
+        jasmine.objectContaining({
+          data: jasmine.objectContaining({
+            details: ['An error occurred during the import process'],
+          }),
+        })
+      );
+    });
+
     it('should fall back to an unknown-error message for any other status', () => {
       studentServiceSpy.postData.and.returnValue(
         throwError(() => ({ status: 418, message: 'teapot' }))

@@ -697,11 +697,15 @@ export class StudentsListComponent implements OnInit {
             this.dialog
           );
         } else if (error.status === 400) {
-          const keys = Object.keys(error.error.errors);
-          const errors = keys.slice(1).map(key => {
+          // A validation error lists its fields in `errors`; a business error only has a `detail` (ADR-0018).
+          const keys = Object.keys(error.error?.errors ?? {});
+          const fieldErrors = keys.slice(1).map(key => {
             const attribute: string = key.split('.').pop() ?? '';
             return GENERAL_MESSAGES.INVALID_TYPE_ERROR_400(attribute);
           });
+          const detail = getHttpErrorMessage(error, '');
+          const errors =
+            fieldErrors.length > 0 || !detail ? fieldErrors : [detail];
           openDialogWithStatus(
             GENERAL_MESSAGES.ERROR_400,
             false,
