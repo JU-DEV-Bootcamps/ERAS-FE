@@ -30,6 +30,7 @@ import { EvaluationModel } from '@core/models/evaluation.model';
 import { PollName } from '@core/models/poll-request.model';
 import { ServiceProviderModel } from '@core/models/service-providers.model';
 
+import { getHttpErrorMessage } from '@core/utils/helpers/http-error-message';
 import { isEmpty } from '@core/utils/helpers/is-empty';
 import { noWhitespaceValidator } from '@core/utils/validators/no-whitespace.validator';
 
@@ -283,8 +284,13 @@ export class EvaluationProcessFormComponent implements OnInit {
                 console.warn('No update function provided');
               }
             },
-            error: ({ error }) => {
-              this.notify.error(error);
+            error: err => {
+              this.notify.error(
+                getHttpErrorMessage(
+                  err,
+                  'Error creating the evaluation process'
+                )
+              );
             },
           });
       } else {
@@ -312,8 +318,10 @@ export class EvaluationProcessFormComponent implements OnInit {
               console.warn('No update function provided');
             }
           },
-          error: ({ error }) => {
-            this.notify.error(error);
+          error: err => {
+            this.notify.error(
+              getHttpErrorMessage(err, 'Error updating the evaluation process')
+            );
           },
         });
       }

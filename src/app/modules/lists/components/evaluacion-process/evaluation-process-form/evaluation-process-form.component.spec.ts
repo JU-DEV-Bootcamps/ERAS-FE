@@ -742,7 +742,14 @@ describe('EvaluationProcessFormComponent', () => {
 
     it('should notify an error when creation fails without closing dialog', () => {
       mockEvaluationService.createEvalProc.and.returnValue(
-        throwError(() => ({ error: 'Error creating evaluation process' }))
+        throwError(() => ({
+          status: 400,
+          error: {
+            status: 400,
+            title: 'Bad Request',
+            detail: 'Evaluation with Name Valid form already exists',
+          },
+        }))
       );
       component = createComponent({}, dependencies);
       component.form.get('pollName')?.enable();
@@ -759,9 +766,36 @@ describe('EvaluationProcessFormComponent', () => {
 
       component.onSubmit();
       expect(mockNotifyService.error).toHaveBeenCalledOnceWith(
-        'Error creating evaluation process'
+        'Evaluation with Name Valid form already exists'
       );
       expect(mockDialogRef.close).not.toHaveBeenCalled();
+    });
+
+    it('should notify the default message when the creation error has no detail', () => {
+      mockEvaluationService.createEvalProc.and.returnValue(
+        throwError(() => ({
+          status: 500,
+          error: { status: 500, title: 'Internal Server Error' },
+        }))
+      );
+      component = createComponent({}, dependencies);
+      component.form.get('pollName')?.enable();
+      component.selectedConfiguration = mockConfigurations[0];
+      component.selectedCountry = 'col';
+      component.form.setValue({
+        name: 'Valid form',
+        configuration: mockConfigurations[0],
+        pollName: mockPollNames[0],
+        country: { alpha3: 'col' },
+        startDate: new Date(),
+        endDate: new Date(),
+      });
+
+      component.onSubmit();
+
+      expect(mockNotifyService.error).toHaveBeenCalledOnceWith(
+        'Error creating the evaluation process'
+      );
     });
   });
 
@@ -934,7 +968,14 @@ describe('EvaluationProcessFormComponent', () => {
 
     it('should notify an error when update fails without closing dialog', () => {
       mockEvaluationService.updateEvaluationProcess.and.returnValue(
-        throwError(() => ({ error: 'Error updating evaluation process' }))
+        throwError(() => ({
+          status: 400,
+          error: {
+            status: 400,
+            title: 'Bad Request',
+            detail: 'Evaluation with Name Edited form already exists',
+          },
+        }))
       );
 
       component = createComponent(mockDialogData, dependencies);
@@ -953,7 +994,7 @@ describe('EvaluationProcessFormComponent', () => {
 
       component.onSubmit();
       expect(mockNotifyService.error).toHaveBeenCalledOnceWith(
-        'Error updating evaluation process'
+        'Evaluation with Name Edited form already exists'
       );
       expect(mockDialogRef.close).not.toHaveBeenCalled();
     });
