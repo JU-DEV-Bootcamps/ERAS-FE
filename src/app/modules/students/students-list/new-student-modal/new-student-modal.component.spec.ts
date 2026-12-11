@@ -280,7 +280,10 @@ describe('NewStudentModalComponent', () => {
           () =>
             new HttpErrorResponse({
               status: 409,
-              error: 'A student with that email already exists.',
+              error: {
+                title: 'Conflict',
+                detail: 'A student with that email already exists.',
+              },
             })
         )
       );

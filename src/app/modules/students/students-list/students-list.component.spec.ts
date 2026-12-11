@@ -801,6 +801,72 @@ describe('StudentsListComponent', () => {
       expect(dialogSpy.open).toHaveBeenCalled();
     });
 
+    it('should list the invalid fields of a Problem Details validation error', () => {
+      studentServiceSpy.postData.and.returnValue(
+        throwError(() => ({
+          status: 400,
+          error: {
+            type: 'https://tools.ietf.org/html/rfc9110#section-15.5.1',
+            title: 'One or more validation errors occurred.',
+            status: 400,
+            errors: {
+              Students: ['The Students field is required.'],
+              '[0].Email': ['The JSON value could not be converted.'],
+            },
+            traceId: '00-abc-01',
+          },
+        }))
+      );
+
+      asPrivate(component).submitImport(
+        rows,
+        json,
+        previewInstance as unknown as ImportPreviewStudentsComponent,
+        previewRef as unknown as MatDialogRef<ImportPreviewStudentsComponent>
+      );
+
+      expect(dialogSpy.open).toHaveBeenCalledWith(
+        jasmine.anything(),
+        jasmine.objectContaining({
+          data: jasmine.objectContaining({
+            details: [
+              'The property Email cannot be converted to the required type.',
+            ],
+          }),
+        })
+      );
+    });
+
+    it('should show the detail of a Problem Details 400 that has no field errors', () => {
+      studentServiceSpy.postData.and.returnValue(
+        throwError(() => ({
+          status: 400,
+          error: {
+            title: 'Bad Request',
+            status: 400,
+            detail: 'An error occurred during the import process',
+            traceId: '00-abc-01',
+          },
+        }))
+      );
+
+      asPrivate(component).submitImport(
+        rows,
+        json,
+        previewInstance as unknown as ImportPreviewStudentsComponent,
+        previewRef as unknown as MatDialogRef<ImportPreviewStudentsComponent>
+      );
+
+      expect(dialogSpy.open).toHaveBeenCalledWith(
+        jasmine.anything(),
+        jasmine.objectContaining({
+          data: jasmine.objectContaining({
+            details: ['An error occurred during the import process'],
+          }),
+        })
+      );
+    });
+
     it('should fall back to an unknown-error message for any other status', () => {
       studentServiceSpy.postData.and.returnValue(
         throwError(() => ({ status: 418, message: 'teapot' }))
@@ -1176,7 +1242,7 @@ describe('StudentsListComponent', () => {
           () =>
             new HttpErrorResponse({
               status: 409,
-              error: 'Student has related data',
+              error: { title: 'Conflict', detail: 'Student has related data' },
             })
         )
       );

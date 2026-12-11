@@ -101,7 +101,12 @@ describe('CosmicLatteComponent', () => {
   it('should show the reason and keep the list untouched when the API rejects the name', () => {
     spyOn(console, 'error');
     configurations.createConfiguration.and.returnValue(
-      throwError(() => ({ error: "A configuration named 'X' already exists." }))
+      throwError(() => ({
+        error: {
+          title: 'Conflict',
+          detail: "A configuration named 'X' already exists.",
+        },
+      }))
     );
     configurations.getConfigurationsByUserId.calls.reset();
 

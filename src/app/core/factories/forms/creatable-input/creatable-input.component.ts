@@ -16,6 +16,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { CommonModule, TitleCasePipe } from '@angular/common';
 import { validateName } from '@core/utils/validators/name.validator';
+import { getHttpErrorMessage } from '@core/utils/helpers/http-error-message';
 
 @Component({
   selector: 'app-creatable-component',
@@ -140,7 +141,9 @@ export class CreatableInputComponent implements DynamicInputComponent {
           trigger.closePanel();
         },
         error: err => {
-          this.createError.set(err?.error?.message);
+          this.createError.set(
+            getHttpErrorMessage(err, 'The record could not be created.')
+          );
         },
       });
   }

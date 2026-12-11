@@ -207,7 +207,9 @@ describe('ImportPreviewComponent (additional scenarios)', () => {
   it('should show an error dialog and stop loading when the import fails', () => {
     mockRouteDataService.routeData.and.returnValue(defaultRouteData);
     mockService.importAnswerBySurvey.and.returnValue(
-      throwError(() => ({ error: { message: 'Something went wrong' } }))
+      throwError(() => ({
+        error: { title: 'Bad Request', detail: 'Something went wrong' },
+      }))
     );
 
     fixture.detectChanges();
@@ -248,7 +250,7 @@ describe('ImportPreviewComponent (additional scenarios)', () => {
 
     component.handleSavePollState({
       state: 'false',
-      data: { error: { message: 'Save failed' } },
+      data: { error: { title: 'Bad Request', detail: 'Save failed' } },
     } as unknown as { state: string });
 
     expect(component.loadingSubject.value).toBeFalse();

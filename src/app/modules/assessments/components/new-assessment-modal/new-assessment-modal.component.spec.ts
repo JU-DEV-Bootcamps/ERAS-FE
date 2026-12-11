@@ -285,7 +285,8 @@ describe('NewAssessmentModalComponent', () => {
         status: 400,
         statusText: 'Bad Request',
         error: {
-          title: 'Validation failed',
+          title: 'Bad Request',
+          detail: 'Validation failed',
         },
       });
 

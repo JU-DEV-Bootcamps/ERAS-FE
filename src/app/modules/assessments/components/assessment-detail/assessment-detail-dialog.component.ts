@@ -25,6 +25,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { AssessmentActivityHistoryComponent } from './assessment-activity-history/assessment-activity-history.component';
 import { ViewportService } from '@core/services/layout/viewport.service';
 import { responsiveDialogSize } from '@core/utils/dialogs/responsive-dialog-size';
+import { getHttpErrorMessage } from '@core/utils/helpers/http-error-message';
 
 @Component({
   selector: 'app-assessment-detail-dialog',
@@ -179,7 +180,7 @@ export class AssessmentDetailDialogComponent {
   ): ToastNotificationData {
     return {
       title: 'Student removed failed',
-      message: `Assessment with id: ${item.id} has not removed anything, ${error.error.message}`,
+      message: `Assessment with id: ${item.id} has not removed anything, ${getHttpErrorMessage(error, 'please try again later.')}`,
       type: 'error',
     };
   }

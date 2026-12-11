@@ -35,6 +35,7 @@ import { StudentInterventionsComponent } from '../student-interventions/student-
 import { StudentProfileViewComponent } from '../student-profile-view/student-profile-view.component';
 import { ERASPermissions } from '@core/services/permissions/permission.policies';
 import { PermissionsService } from '@core/services/permissions/permissions.service';
+import { getHttpErrorMessage } from '@core/utils/helpers/http-error-message';
 
 export interface NewStudentModalData {
   cohorts: Lookup[];
@@ -533,11 +534,7 @@ export class NewStudentModalComponent implements FormCreation {
   private buildErrorToast(error: HttpErrorResponse): ToastNotificationData {
     const defaultMessage =
       'There was an error submitting the form. Please try again later.';
-    const body = error.error;
-    const detail =
-      typeof body === 'string' && body.trim().length > 0
-        ? body
-        : (body?.title ?? defaultMessage);
+    const detail = getHttpErrorMessage(error, defaultMessage);
     return {
       title: this.isEditing ? 'Update Failed' : 'Student Creation Failed',
       message: detail,

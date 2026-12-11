@@ -542,7 +542,7 @@ describe('NewInterventionModalComponent', () => {
       const httpError = new HttpErrorResponse({
         status: 400,
         statusText: 'Bad Request',
-        error: { title: 'Validation Failed' },
+        error: { title: 'Bad Request', detail: 'Validation Failed' },
       });
       mockInterventionService.createIntervention.and.returnValue(
         throwError(() => httpError)

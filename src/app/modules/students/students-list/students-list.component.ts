@@ -75,6 +75,7 @@ import { withCohortName } from './student-profile-view/student-profile-sections'
 import { ERASPermissions } from '@core/services/permissions/permission.policies';
 import { PermissionsService } from '@core/services/permissions/permissions.service';
 import { ViewportService } from '@core/services/layout/viewport.service';
+import { getHttpErrorMessage } from '@core/utils/helpers/http-error-message';
 
 const SEARCH_DEBOUNCE_MS = 300;
 
@@ -435,10 +436,7 @@ export class StudentsListComponent implements OnInit {
         this.loadStudents();
       },
       error: (err: HttpErrorResponse) => {
-        const detail =
-          typeof err.error === 'string' && err.error.trim().length > 0
-            ? err.error
-            : 'Please try again later.';
+        const detail = getHttpErrorMessage(err, 'Please try again later.');
         console.error(err);
         this.toastService.showToast(
           {
@@ -699,11 +697,15 @@ export class StudentsListComponent implements OnInit {
             this.dialog
           );
         } else if (error.status === 400) {
-          const keys = Object.keys(error.error.errors);
-          const errors = keys.slice(1).map(key => {
+          // A validation error lists its fields in `errors`; a business error only has a `detail` (ADR-0018).
+          const keys = Object.keys(error.error?.errors ?? {});
+          const fieldErrors = keys.slice(1).map(key => {
             const attribute: string = key.split('.').pop() ?? '';
             return GENERAL_MESSAGES.INVALID_TYPE_ERROR_400(attribute);
           });
+          const detail = getHttpErrorMessage(error, '');
+          const errors =
+            fieldErrors.length > 0 || !detail ? fieldErrors : [detail];
           openDialogWithStatus(
             GENERAL_MESSAGES.ERROR_400,
             false,

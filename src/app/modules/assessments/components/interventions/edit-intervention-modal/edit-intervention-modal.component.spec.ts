@@ -389,7 +389,8 @@ describe('EditInterventionModalComponent', () => {
         status: 500,
         statusText: 'Internal Server Error',
         error: {
-          title: 'Something went wrong',
+          title: 'Internal Server Error',
+          detail: 'Something went wrong',
         },
       });
 

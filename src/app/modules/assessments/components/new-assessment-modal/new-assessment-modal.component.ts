@@ -22,6 +22,7 @@ import { AssessmentService } from '@core/services/api/assessement.service';
 import { ToastNotificationService } from '@core/services/toast-notification.service';
 import { AssessmentsLookups } from '@modules/assessments/models/assessments.interfaces';
 import { UnsavedChangesGuardService } from '@core/services/unsaved-changes-guard.service';
+import { getHttpErrorMessage } from '@core/utils/helpers/http-error-message';
 
 @Component({
   selector: 'app-new-assessment-modal',
@@ -202,7 +203,7 @@ export class NewAssessmentModalComponent implements FormCreation {
   ): ToastNotificationData {
     const defaultMessage =
       'There was an error submitting the form. Please try again later.';
-    const message = `${error.statusText}: ${error.error.title ?? defaultMessage}`;
+    const message = `${error.statusText}: ${getHttpErrorMessage(error, defaultMessage)}`;
     return {
       title: 'Form Submission Failed',
       message: message,
